@@ -1,0 +1,94 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment variables & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Indices, data cache & raw uploads
+data/raw/*
+!data/raw/.gitkeep
+data/indices/*
+!data/indices/.gitkeep
+data/models/*
+!data/models/.gitkeep
+data/models/**
+*.safetensors
+*.bin
+
+# Testing & Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Logs
+logs/
+*.log
+
+# IDE & Editor caches
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS generated
+.DS_Store
+Thumbs.db
+
+# Local database
+data/*.db
+
+# Agent skill tooling installed at repo root (frontend/ keeps its own package files)
+/node_modules/
+/package.json
+/package-lock.json
+/skills-lock.json
+/.agents/
+/.aider-desk/
+
+# Agent workflows built in the UI (user content)
+data/agents/
+
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+dist/
+build/

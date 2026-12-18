@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+jobs:
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies (CPU torch)
+        run: |
+          pip install uv
+          uv pip install --system --index-strategy unsafe-best-match \
+            --extra-index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install --system -e ".[dev]"
+      - name: Ruff
+        run: ruff check src tests scripts --select E9,F63,F7,F82
+      - name: Unit and integration tests
+        run: pytest tests -q
+
+  evaluation:
+    name: Evaluation harness
+    runs-on: ubuntu-latest
+    needs: backend
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies (CPU torch)
+        run: |
+          pip install uv
+          uv pip install --system --index-strategy unsafe-best-match \
+            --extra-index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install --system -e ".[dev]"
+      - name: Build index and run evaluation
+        env:
+          LLM_PROVIDER: extractive
+          LLM_FALLBACK_ENABLED: "false"
+        run: |
+          python scripts/reindex.py
+          python scripts/run_eval.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation-report
+          path: |
+            data/eval/eval_report.json
+            docs/evaluation_report.md
+
+  frontend:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+        env:
+          NEXTAUTH_SECRET: ci-build-only
+          BACKEND_URL: http://localhost:8000

@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.env
+frontend
+node_modules
+data/enterprise_rag.db
+data/indices
+data/raw
+data/models
+.agents
+.aider-desk
+.claude
